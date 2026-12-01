@@ -25,7 +25,7 @@ function Laptops() {
         removeSearch("");
       })
       .catch((err) => console.log("Error occurs ", err));
-  }, []);
+  }, [removeSearch]);
 //navbar search
   const filteredProducts = laptopsData?.products ? laptopsData.products.filter((item) => {
         if (!dbounceSearch.trim()) return true; 

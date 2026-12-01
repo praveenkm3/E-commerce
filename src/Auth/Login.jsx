@@ -82,9 +82,7 @@ function Login() {
   }
   async function handleGoogleSignUp() {
     try {
-      const res = await signInWithPopup(auth, provider);
-      // const user = res.user;
-      // console.log(res);
+      await signInWithPopup(auth, provider);
       userActivate();
       navigate("/landingpage");
     } catch (error) {
