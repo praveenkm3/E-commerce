@@ -15,7 +15,7 @@ import UserProfile from "../assets/User/UserProfile";
 import PageNotFound from "./PageNotFound";
 
 // import { GetAuthStatus } from "../assets/User/AuthContext";
-async function authMiddleware({ context }, next) {
+async function authMiddleware(_context, next) {
   // debugger;
   // const { userLoggedIn } = GetAuthStatus();
   const userlogged = localStorage.getItem("userlogged");
