@@ -1,0 +1,1 @@
+Add a coupon feature to the cart in this repo: `applyCoupon(code)` and `removeCoupon()` in the cart slice. Valid codes give a percentage discount on the cart total (include at least two codes). Handle an unknown code and applying a second coupon. Include tests. Adding Vitest as a devDependency is approved.

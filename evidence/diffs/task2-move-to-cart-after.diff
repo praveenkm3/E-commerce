@@ -1,0 +1,152 @@
+diff --git a/package.json b/package.json
+index b7a7649..a61c2c7 100644
+--- a/package.json
++++ b/package.json
+@@ -7,6 +7,7 @@
+     "dev": "vite",
+     "build": "vite build",
+     "lint": "eslint .",
++    "test": "vitest run",
+     "preview": "vite preview"
+   },
+   "dependencies": {
+@@ -38,6 +39,7 @@
+     "eslint-plugin-react-hooks": "^7.1.1",
+     "eslint-plugin-react-refresh": "^0.5.2",
+     "globals": "^17.6.0",
+-    "vite": "^8.0.12"
++    "vite": "^8.0.12",
++    "vitest": "^5.1.2"
+   }
+ }
+diff --git a/src/assets/User/Wishlist.jsx b/src/assets/User/Wishlist.jsx
+index 72c855c..ac5f6c0 100644
+--- a/src/assets/User/Wishlist.jsx
++++ b/src/assets/User/Wishlist.jsx
+@@ -1,22 +1,48 @@
+ import Navbar from "../../components/Navbar";
+-import { useSelector } from "react-redux"; 
++import { useDispatch, useSelector } from "react-redux"; 
+ import MediaCard from "../../components/Product"; 
+ import EmptyShow from "./EmptyShow";
++import { addProduct } from "../../slices/CartSlice";
++import { removeFromWish, clearWish } from "../../slices/WishlistSlice";
+ 
+ function WishList() {
+     let wishListProducts=useSelector((state)=>state.wishslice.wishproducts);
++    const dispatch=useDispatch();
+     // console.log(wishListProducts);
++
++    function moveToCart(item){
++      dispatch(addProduct(item));
++      dispatch(removeFromWish(item));
++    }
+  
+   return (
+     <>
+       <div className="mt-10 left-0">
+         <Navbar />
+       </div> 
++      {wishListProducts.length>0 && (
++        <div className="flex justify-end px-20 pt-5">
++          <button
++            className="rounded bg-red-500 px-4 py-2 text-white hover:bg-red-600"
++            onClick={()=>dispatch(clearWish())}
++          >
++            Clear wishlist
++          </button>
++        </div>
++      )}
+       <div className="grid grid-cols-5 gap-10 px-20 py-5">
+         {(wishListProducts.length>0 ?
+             wishListProducts.map((item,index)=>{
+                 return( 
+-                    <MediaCard  item={item} key={index}/>
++                    <div key={index}>
++                      <MediaCard  item={item}/>
++                      <button
++                        className="mt-2 w-full rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
++                        onClick={()=>moveToCart(item)}
++                      >
++                        Move to cart
++                      </button>
++                    </div>
+                 )
+             }):
+              <div className="top-0,left-0">
+@@ -28,4 +54,4 @@ function WishList() {
+     </>
+   );
+ }
+-export default WishList; 
+\ No newline at end of file
++export default WishList;
+diff --git a/src/slices/WishlistSlice.js b/src/slices/WishlistSlice.js
+index 6b3edd6..23ef532 100644
+--- a/src/slices/WishlistSlice.js
++++ b/src/slices/WishlistSlice.js
+@@ -18,9 +18,12 @@ const wishlistSlice = createSlice({
+       state.wishproducts = state.wishproducts.filter(
+         (item) => item.id != action.payload.id
+       );
++    },
++    clearWish: (state) => {
++      state.wishproducts = [];
+     }
+   }
+ });
+ 
+-export const { addToWish, removeFromWish } = wishlistSlice.actions;
++export const { addToWish, removeFromWish, clearWish } = wishlistSlice.actions;
+ export default wishlistSlice.reducer;
+diff --git a/src/slices/WishlistSlice.test.js b/src/slices/WishlistSlice.test.js
+new file mode 100644
+index 0000000..32cabe5
+--- /dev/null
++++ b/src/slices/WishlistSlice.test.js
+@@ -0,0 +1,45 @@
++import { describe, it, expect } from "vitest";
++import { configureStore } from "@reduxjs/toolkit";
++import wishReducer, { addToWish, removeFromWish, clearWish } from "./WishlistSlice";
++import cartReducer, { addProduct } from "./CartSlice";
++
++const a = { id: 1, title: "A", price: 10 };
++const b = { id: 2, title: "B", price: 20 };
++
++describe("clearWish", () => {
++  it("empties the wishlist", () => {
++    let state = wishReducer(undefined, addToWish(a));
++    state = wishReducer(state, addToWish(b));
++    expect(wishReducer(state, clearWish()).wishproducts).toEqual([]);
++  });
++  it("is a no-op on an empty wishlist", () => {
++    expect(wishReducer(undefined, clearWish()).wishproducts).toEqual([]);
++  });
++});
++
++describe("move to cart (addProduct + removeFromWish)", () => {
++  const make = () =>
++    configureStore({ reducer: { cartslice: cartReducer, wishslice: wishReducer } });
++  const move = (store, item) => {
++    store.dispatch(addProduct(item));
++    store.dispatch(removeFromWish(item));
++  };
++
++  it("adds to cart with quantity 1 and removes only that item from wishlist", () => {
++    const store = make();
++    store.dispatch(addToWish(a));
++    store.dispatch(addToWish(b));
++    move(store, a);
++    expect(store.getState().cartslice.products).toEqual([{ ...a, quantity: 1 }]);
++    expect(store.getState().wishslice.wishproducts).toEqual([b]);
++  });
++
++  it("increments quantity when already in the cart", () => {
++    const store = make();
++    store.dispatch(addProduct(a));
++    store.dispatch(addToWish(a));
++    move(store, a);
++    expect(store.getState().cartslice.products).toEqual([{ ...a, quantity: 2 }]);
++    expect(store.getState().wishslice.wishproducts).toEqual([]);
++  });
++});

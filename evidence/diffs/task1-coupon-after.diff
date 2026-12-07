@@ -1,0 +1,170 @@
+diff --git a/package.json b/package.json
+index b7a7649..85ff8b9 100644
+--- a/package.json
++++ b/package.json
+@@ -7,7 +7,8 @@
+     "dev": "vite",
+     "build": "vite build",
+     "lint": "eslint .",
+-    "preview": "vite preview"
++    "preview": "vite preview",
++    "test": "vitest run"
+   },
+   "dependencies": {
+     "@emotion/react": "^11.14.0",
+@@ -38,6 +39,7 @@
+     "eslint-plugin-react-hooks": "^7.1.1",
+     "eslint-plugin-react-refresh": "^0.5.2",
+     "globals": "^17.6.0",
+-    "vite": "^8.0.12"
++    "vite": "^8.0.12",
++    "vitest": "^5.1.2"
+   }
+ }
+diff --git a/src/slices/CartSlice.js b/src/slices/CartSlice.js
+index c0f55a4..41a0f66 100644
+--- a/src/slices/CartSlice.js
++++ b/src/slices/CartSlice.js
+@@ -1,9 +1,17 @@
+ import { createSlice } from "@reduxjs/toolkit";
+ 
++export const COUPONS = {
++  SAVE10: 10,
++  SAVE20: 20,
++};
++
+ export const CartSlice = createSlice({
+   name: "cartslice",
+   initialState: {
+     products: [],
++    coupon: null,
++    couponPercent: 0,
++    couponError: null,
+   },
+   reducers: {
+     addProduct: (state, action) => {
+@@ -30,11 +38,40 @@ export const CartSlice = createSlice({
+         }
+       }
+     },
++    applyCoupon: (state, action) => {
++      const code = String(action.payload ?? "").trim().toUpperCase();
++      if (!Object.hasOwn(COUPONS, code)) {
++        // Unknown code: keep any coupon already applied.
++        state.couponError = "Invalid coupon code";
++        return;
++      }
++      // Coupons don't stack: a new valid code replaces the previous one.
++      state.coupon = code;
++      state.couponPercent = COUPONS[code];
++      state.couponError = null;
++    },
++    removeCoupon: (state) => {
++      state.coupon = null;
++      state.couponPercent = 0;
++      state.couponError = null;
++    },
+     cartCheckout:(state)=>{
+       state.products=[];
++      state.coupon = null;
++      state.couponPercent = 0;
++      state.couponError = null;
+     }
+   },
+ });
+ 
+-export const { addProduct, removeProduct, decreaseQuantity,cartCheckout } = CartSlice.actions;
++export const selectCartTotal = (state) => {
++  const { products, couponPercent } = state.cartslice;
++  const subtotal = products.reduce(
++    (sum, item) => sum + item.price * item.quantity,
++    0,
++  );
++  return subtotal * (1 - couponPercent / 100);
++};
++
++export const { addProduct, removeProduct, decreaseQuantity,cartCheckout, applyCoupon, removeCoupon } = CartSlice.actions;
+ export default CartSlice.reducer;
+diff --git a/src/slices/CartSlice.test.js b/src/slices/CartSlice.test.js
+new file mode 100644
+index 0000000..e7b60d0
+--- /dev/null
++++ b/src/slices/CartSlice.test.js
+@@ -0,0 +1,77 @@
++import { describe, it, expect } from "vitest";
++import reducer, {
++  addProduct,
++  applyCoupon,
++  removeCoupon,
++  cartCheckout,
++  selectCartTotal,
++} from "./CartSlice";
++
++const product = { id: 1, price: 100, discountPercentage: 5 };
++const empty = reducer(undefined, { type: "init" });
++const withItem = reducer(empty, addProduct(product));
++const total = (cartslice) => selectCartTotal({ cartslice });
++
++describe("coupons", () => {
++  it("applies a valid code and discounts the total", () => {
++    const state = reducer(withItem, applyCoupon("SAVE10"));
++    expect(state.coupon).toBe("SAVE10");
++    expect(state.couponPercent).toBe(10);
++    expect(total(state)).toBe(90);
++  });
++
++  it("supports a second code and is case/whitespace tolerant", () => {
++    const state = reducer(withItem, applyCoupon(" save20 "));
++    expect(state.coupon).toBe("SAVE20");
++    expect(total(state)).toBe(80);
++  });
++
++  it("rejects an unknown code without changing the cart", () => {
++    const state = reducer(withItem, applyCoupon("BOGUS"));
++    expect(state.coupon).toBeNull();
++    expect(state.couponPercent).toBe(0);
++    expect(state.couponError).toBe("Invalid coupon code");
++    expect(total(state)).toBe(100);
++  });
++
++  it("keeps the existing coupon when an unknown code is tried", () => {
++    const applied = reducer(withItem, applyCoupon("SAVE10"));
++    const state = reducer(applied, applyCoupon("BOGUS"));
++    expect(state.coupon).toBe("SAVE10");
++    expect(total(state)).toBe(90);
++  });
++
++  it("does not match inherited object keys", () => {
++    const state = reducer(withItem, applyCoupon("constructor"));
++    expect(state.coupon).toBeNull();
++    expect(state.couponError).not.toBeNull();
++  });
++
++  it("replaces (does not stack) a second valid coupon", () => {
++    const first = reducer(withItem, applyCoupon("SAVE10"));
++    const state = reducer(first, applyCoupon("SAVE20"));
++    expect(state.coupon).toBe("SAVE20");
++    expect(total(state)).toBe(80);
++  });
++
++  it("clears a previous error on a successful apply", () => {
++    const bad = reducer(withItem, applyCoupon("BOGUS"));
++    const state = reducer(bad, applyCoupon("SAVE10"));
++    expect(state.couponError).toBeNull();
++  });
++
++  it("removeCoupon restores the full total", () => {
++    const applied = reducer(withItem, applyCoupon("SAVE10"));
++    const state = reducer(applied, removeCoupon());
++    expect(state.coupon).toBeNull();
++    expect(total(state)).toBe(100);
++  });
++
++  it("cartCheckout resets the coupon", () => {
++    const applied = reducer(withItem, applyCoupon("SAVE10"));
++    const state = reducer(applied, cartCheckout());
++    expect(state.products).toEqual([]);
++    expect(state.coupon).toBeNull();
++    expect(state.couponPercent).toBe(0);
++  });
++});

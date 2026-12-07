@@ -1,0 +1,1 @@
+Add a "Move to cart" feature to the wishlist: each wishlist item gets a button that moves it into the cart (increasing the quantity if it is already in the cart) and removes it from the wishlist, and the wishlist page gets a "Clear wishlist" button. Include tests, and make sure the project still passes its checks.

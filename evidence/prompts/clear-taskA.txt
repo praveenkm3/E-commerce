@@ -1,0 +1,1 @@
+Read-only investigation: explain how the cart total is currently calculated and displayed on the cart page. Name the files involved. Do not modify any files.
