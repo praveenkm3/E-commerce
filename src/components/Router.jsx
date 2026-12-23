@@ -13,6 +13,9 @@ import { createBrowserRouter, redirect } from "react-router";
 import QuiltedImageList from "./SingleProduct";
 import UserProfile from "../assets/User/UserProfile";
 import PageNotFound from "./PageNotFound";
+import SearchResults from "./SearchResults";
+import OrderHistory from "../assets/User/OrderHistory";
+import OrderConfirmation from "../assets/User/OrderConfirmation";
 
 // import { GetAuthStatus } from "../assets/User/AuthContext";
 async function authMiddleware(_context, next) {
@@ -84,8 +87,24 @@ const routes = createBrowserRouter([
         element: <UserProfile />,
       },
       {
+        path: "/orders",
+        element: <OrderHistory />,
+      },
+      {
+        path: "/order-confirmation/:orderId",
+        element: <OrderConfirmation />,
+      },
+      {
         path: "/single",
         element: <QuiltedImageList />,
+      },
+      {
+        path: "/single/:productId",
+        element: <QuiltedImageList />,
+      },
+      {
+        path: "/search",
+        element: <SearchResults />,
       },
     ],
   },

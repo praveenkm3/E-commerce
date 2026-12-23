@@ -4,6 +4,9 @@ export const CartSlice = createSlice({
   name: "cartslice",
   initialState: {
     products: [],
+    couponCode: "",
+    discount: 0,
+    deliveryPincode: "",
   },
   reducers: {
     addProduct: (state, action) => {
@@ -32,6 +35,9 @@ export const CartSlice = createSlice({
     },
     cartCheckout:(state)=>{
       state.products=[];
+      state.couponCode="";
+      state.discount=0;
+      state.deliveryPincode="";
     }
   },
 });

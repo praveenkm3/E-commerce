@@ -4,7 +4,9 @@ const AuthContext = createContext();
 
 // const authStatus={userLoggedIn:false};
 export function AuthProvider({ children }) {
-  const [loggedUser, setLoggedUser] = useState(false);
+  const [loggedUser, setLoggedUser] = useState(
+    () => localStorage.getItem("userlogged") === "true",
+  );
   function userActivate() {
     setLoggedUser(true);
     localStorage.setItem("userlogged","true");

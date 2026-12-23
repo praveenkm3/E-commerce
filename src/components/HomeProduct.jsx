@@ -1,36 +1,37 @@
-import Card from "@mui/material/Card"; 
-import CardContent from "@mui/material/CardContent"; 
-import Typography from "@mui/material/Typography";  
-import { Box } from "@mui/material";  
-import CardMedia from '@mui/material/CardMedia';
-import Rating from '@mui/material/Rating';
-export default function HomeProduct({ item }) {
-  
-  return (
-    <Card >
-      <Box sx={{ position: "relative"}}>
-       <CardMedia
-          component="img"
-          height="140"
-          image={item.images[0]}
-          alt="green iguana"
-          sx={{  bgcolor:"#E8EDF2"}}
-        /> 
-      </Box>
+import { Link } from "react-router";
 
-      <CardContent>
-        <Typography gutterBottom noWrap variant="h5" component="div">
-          {item.title}
-        </Typography>
-        <Typography
-          variant="p">
-          $ {item.price}
-        </Typography> 
-          <Box>
-            <Rating name="size-medium" value={item.rating} readOnly />
-          </Box> 
-      </CardContent>
-      
-    </Card>
+export default function HomeProduct({ item }) {
+  const originalPrice = item.discountPercentage
+    ? item.price / (1 - item.discountPercentage / 100)
+    : item.price;
+  return (
+    <Link
+      to={`/single/${item.id}`}
+      state={{ product: item }}
+      className="group min-w-0 rounded-xl border border-slate-100 bg-white p-3 transition hover:border-blue-200 hover:shadow-lg"
+    >
+      <div className="flex h-36 items-center justify-center overflow-hidden rounded-lg bg-slate-50">
+        <img
+          src={item.images?.[0]}
+          alt={item.title}
+          loading="lazy"
+          className="h-full w-full object-contain p-2 transition duration-300 group-hover:scale-105"
+        />
+      </div>
+      <div className="mt-3 min-w-0">
+        <p className="truncate text-sm font-semibold text-slate-800">{item.title}</p>
+        <div className="mt-2 flex items-center gap-2">
+          <span className="text-base font-black text-slate-900">${item.price}</span>
+          {item.discountPercentage > 0 && (
+            <span className="text-xs text-slate-400 line-through">${originalPrice.toFixed(2)}</span>
+          )}
+        </div>
+        {item.discountPercentage > 0 && (
+          <p className="mt-1 text-xs font-bold text-green-700">
+            {Math.round(item.discountPercentage)}% off
+          </p>
+        )}
+      </div>
+    </Link>
   );
 }
