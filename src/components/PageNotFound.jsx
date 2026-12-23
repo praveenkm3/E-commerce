@@ -1,49 +1,18 @@
 
-import { Box, Paper ,Typography} from "@mui/material"; 
+import { Link } from "react-router";
 
 function PageNotFound() {
   return (
-    <> 
-      <Box
-        sx={{
-          minHeight: "100vh",
-          backgroundColor: "#f5f5f5",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          position: "fixed",
-          top: 0,
-          bottom: 0,
-          left: 0,
-          right: 0,
-        }}
-      >
-        <Paper
-          elevation={1}
-          sx={{
-            width: "1110px",
-            height: "650px",
-            borderRadius: "30px",
-            backgroundColor: "#fff",
-            display: "flex",
-            p: 3,
-            gap: 3,
-            background: "linear-gradient(45deg, #004080, #000000)",
-            color:"white"
-          }}
-        >
-            <Box sx={{display:"flex",flexDirection:"column",justifyContent:"center",alignItems:"center",ml:35,gap:20}}>
-                <Typography variant="h1" sx={{}}>404</Typography>
-                <Typography variant="h3">OOPS! PAGE NOT FOUND</Typography>
-                <Typography variant="p">Sorry,the page you are looking for doesn't exist .</Typography>
-            </Box>
-
-
-        </Paper>
-        </Box>
-
- 
-    </>
+    <main className="grid min-h-screen place-items-center bg-[#eef4fb] px-4">
+      <section className="w-full max-w-lg rounded-3xl bg-gradient-to-br from-[#172b4d] to-[#155eef] p-8 text-center text-white shadow-xl sm:p-12">
+        <p className="text-7xl font-black">404</p>
+        <h1 className="mt-4 text-2xl font-black">Page not found</h1>
+        <p className="mt-3 text-sm text-blue-100">The page you requested does not exist or may have moved.</p>
+        <Link to="/landingpage" className="mt-7 inline-block rounded-lg bg-[#ffb800] px-5 py-3 font-black text-[#172b4d]">
+          Go to marketplace
+        </Link>
+      </section>
+    </main>
   );
 }
 export default PageNotFound;

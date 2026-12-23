@@ -50,13 +50,12 @@ function StartPage() {
             <Typography
               variant="h5"
               sx={{
-                color: "black",
+              color: "#172b4d",
                 ml: 6,
-                fontFamily: "cursive",
-                fontWeight: "bold",
+              fontWeight: 800,
               }}
             >
-              Cartify
+            Shopkart
             </Typography>
           </Box>
 

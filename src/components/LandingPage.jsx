@@ -4,19 +4,16 @@ import ProductNavbar from "./ProductNavbar";
 import Home from "./Home";
 function LandingPage() {
   return (
-    <>
-      <div>
-        <Navbar />
-      </div>
-      <div className="mt-17 fixed z-50 top-0 right-0 w-full">
+    <div className="min-h-screen bg-[#f1f5f9]">
+      <Navbar />
+      <div className="fixed right-0 top-[64px] z-40 w-full">
         <ProductNavbar />
       </div>
-      <div>
-        <h1>p</h1>
+      <main className="pt-[137px]">
         <Home />
         <Footer />
-      </div>
-    </>
+      </main>
+    </div>
   );
 }
 export default LandingPage;

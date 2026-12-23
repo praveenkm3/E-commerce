@@ -1,21 +1,37 @@
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 
+const categories = [
+  { name: "Shirts", path: "/shirts", icon: "SH" },
+  { name: "Sports", path: "/sports", icon: "SP" },
+  { name: "Mobiles", path: "/mobiles", icon: "PH" },
+  { name: "Laptops", path: "/laptops", icon: "LP" },
+  { name: "Accessories", path: "/accessories", icon: "AC" },
+];
 
-function ProductNavbar(){
-    return(
-        <>
-        <nav className="bg-white w-full mt-0.5 px-0.5">
-            <div className="flex font-mono px-2 py-2 justify-center gap-20">
-                <Link to="/shirts"><button className="cursor-pointer hover:font-bold">Shirts</button></Link>
-                <Link to="/sports"><button className="cursor-pointer hover:font-bold">Sports</button></Link>
-                <Link to="/mobiles"><button className="cursor-pointer hover:font-bold">Mobiles</button></Link>
-                <Link to="/laptops"><button className="cursor-pointer hover:font-bold">Laptops</button></Link>
-                <Link to="/accessories"><button className="cursor-pointer hover:font-bold">Accessories</button></Link>
-                
-            </div>
-        </nav>
-        
-        </>
-    )
+function ProductNavbar() {
+  const location = useLocation();
+  return (
+    <nav className="w-full border-b border-slate-200 bg-white">
+      <div className="mx-auto flex max-w-[1440px] items-center justify-start gap-2 overflow-x-auto px-3 py-2 md:justify-center md:gap-10">
+        {categories.map((category) => {
+          const active = location.pathname === category.path;
+          return (
+            <Link key={category.path} to={category.path} className="shrink-0">
+              <div
+                className={`flex min-w-[82px] flex-col items-center gap-1 rounded-xl px-3 py-2 text-xs font-bold transition ${
+                  active ? "bg-blue-50 text-[#155eef]" : "text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-[10px] tracking-wide">
+                  {category.icon}
+                </span>
+                {category.name}
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
 }
 export default ProductNavbar;

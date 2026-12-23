@@ -1,42 +1,37 @@
-import { Paper, Typography, Box } from "@mui/material";
 import Rating from "@mui/material/Rating";
-import StarIcon from "@mui/icons-material/Star";
-import Avatar from "@mui/material/Avatar";
-import Tooltip from '@mui/material/Tooltip';
+
 export default function Review({ product }) {
   return (
     <>
-      {product.reviews.map((item) => {
+      {product.reviews.map((item, index) => {
         return (
-          <Paper elevation={10} sx={{ p: 3, mt: 3, py: 3 }} key={item}>
-            <Box sx={{ display: "flex", flexDirection: "row", gap: 2 }}>
-              <Tooltip title={item.reviewerEmail}>
-                <Avatar sx={{ bgcolor: "#B5BAFF" }}>
+          <article
+            key={`${item.reviewerEmail}-${item.date}-${index}`}
+            className="rounded-xl border border-slate-200 p-5"
+          >
+            <div className="flex items-center gap-3">
+              <div
+                title={item.reviewerEmail}
+                className="grid h-10 w-10 place-items-center rounded-full bg-[#e0e7ff] text-sm font-black text-[#155eef]"
+              >
                 {item.reviewerName[0]}
-              </Avatar>
-              </Tooltip>
-
-              <Typography variant="p" sx={{ fontWeight: 800, fontSize: 15 }}>
-                {item.reviewerName}
-              </Typography>
-            </Box>
-            <Box
-              sx={{ display: "flex", flexDirection: "column", gap: 1, mt: 2 }}
-            >
-              <h1>{item.date.slice(0, 10)}</h1>
-              <h1>{item.comment}</h1>
-              
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-black text-slate-900">{item.reviewerName}</p>
+                <p className="text-xs text-slate-400">{item.date?.slice(0, 10)}</p>
+              </div>
+            </div>
+            <p className="mt-4 text-sm font-bold text-slate-800">{item.comment}</p>
+            <div className="mt-2">
               <Rating
-                name="text-feedback"
+                name={`review-${index}`}
                 value={item.rating}
                 readOnly
-                precision={item.rating}
-                emptyIcon={
-                  <StarIcon style={{ opacity: 0.55 }} fontSize="inherit" />
-                }
+                size="small"
+                precision={1}
               />
-            </Box>
-          </Paper>
+            </div>
+          </article>
         );
       })}
     </>

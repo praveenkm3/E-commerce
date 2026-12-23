@@ -1,282 +1,89 @@
 import { useEffect, useState } from "react";
-import UseAuth from "../assets/User/AuthContext";
-import {
-  Box, 
-  Typography,
-  TextField,
-  Paper,
-  Button,
-} from "@mui/material";
-import StartPage from "./StartPage";
-import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
-import Divider from "@mui/material/Divider";
-import { useNavigate } from "react-router";
-import Chip from "@mui/material/Chip";
-import { styled } from "@mui/material/styles";
-//firebase
-import { auth, provider } from "../firebase";
-// import { createUserWithEmailAndPassword } from "firebase/auth";
+import { Link, useNavigate } from "react-router";
 import { signInWithPopup } from "firebase/auth";
+import { auth, provider } from "../firebase";
+import UseAuth from "../assets/User/AuthContext";
 
-const Root = styled("div")(({ theme }) => ({
-  width: "100%",
-  ...theme.typography.body2,
-  color: (theme.vars || theme).palette.text.secondary,
-  "& > :not(style) ~ :not(style)": {
-    marginTop: theme.spacing(2),
-  },
-}));
-
-function Signup() {
-  const{loggedUser, userActivate}=UseAuth();
-  console.log(loggedUser);
+export default function Signup() {
+  const { userActivate } = UseAuth();
   const navigate = useNavigate();
-  useEffect(()=>{
-    const userlogged=localStorage.getItem("userlogged");
-    if(userlogged==="true"){
-      navigate('/landingpage')
-    }
-  },[navigate])
-  const [user, setUser] = useState({
-    email: "",
-    password: "",
-  });
-  function handleChange(event) {
-    //password ,enteredpassword
-    //email ,enteredemail
-    const { name, value } = event.target;
-    setUser((prev) => ({ ...prev, [name]: value }));
-  }
-  function handleSubmit() {
-    // console.log(user);
-    if (user.email === "" || user.password === "") {
-      alert("Enter details");
-    } else {
-      
-      localStorage.setItem("user", JSON.stringify(user));
-      alert("Signup success");
-      navigate("/login");
-      setUser({ email: "", password: "" });
-    }
-  }
-  async function handleGoogleSignUp() {
-    try {
-      const res = await signInWithPopup(auth, provider);
+  const [user, setUser] = useState({ email: "", password: "" });
+  const [authError, setAuthError] = useState("");
 
-      const user = res.user;
-      console.log(user);
+  useEffect(() => {
+    if (localStorage.getItem("userlogged") === "true") navigate("/landingpage");
+  }, [navigate]);
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setUser((current) => ({ ...current, [name]: value }));
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (!user.email || !user.password) {
+      alert("Enter your email and password");
+      return;
+    }
+    if (user.password.length < 6) {
+      alert("Password must be at least 6 characters");
+      return;
+    }
+    localStorage.setItem("user", JSON.stringify(user));
+    alert("Signup successful");
+    navigate("/login");
+  }
+
+  async function handleGoogleSignUp() {
+    setAuthError("");
+    try {
+      await signInWithPopup(auth, provider);
       userActivate();
       navigate("/landingpage");
-      
     } catch (error) {
-      // console.log(error.message);
-      alert("Google sign-in failed:", error.message);
+      if (error.code === "auth/unauthorized-domain") {
+        setAuthError("Google sign-up is blocked for this local address. Use http://localhost:5173 or authorize this domain in Firebase Authentication settings.");
+      } else if (error.code === "auth/popup-blocked") {
+        setAuthError("The browser blocked the Google sign-up popup. Allow popups and try again.");
+      } else if (error.code !== "auth/popup-closed-by-user") {
+        setAuthError(error.message);
+      }
     }
   }
-  return (
-    <>
-      <StartPage />
-      <Box
-        sx={{
-          minHeight: "100vh",
-          backgroundColor: "#f5f5f5",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          position: "fixed",
-          top: 0,
-          bottom: 0,
-          left: 0,
-          right: 0,
-        }}
-      >
-        <Paper
-          elevation={4}
-          sx={{
-            width: "1110px",
-            height: "650px",
-            borderRadius: "30px",
-            backgroundColor: "#fff",
-            display: "flex",
-            p: 3,
-            gap: 3,
-          }}
-        >
-          {/* left */}
-          <Box
-            sx={{
-              width: "45%",
-              height: "100%",
-              borderRadius: "30px",
-              background: "linear-gradient(45deg, #004080, #000000)",
-              color: "#fff",
-              p: 5,
-              boxSizing: "border-box",
-              flexShrink: 0, 
-            }}
-          >
-            <Box sx={{marginTop:20}}>
-              <Typography
-              sx={{ fontSize: "45px", fontWeight: 700, lineHeight: 1.2, mt: 4 }}
-            >
-              Simplify
-              <br />
-              Management With
-              <br />
-              Our Dashboard
-            </Typography>
-            </Box>
-            <Box
-              sx={{
-                mt: 4,
-                fontSize: "16px",
-                lineHeight: 1.7,
-                opacity: 0.9,
-                width: "85%",
-              }}
-            >
-              Simplify your E-commerce management with user-freindly admin
-              dashboard
-            </Box>
-          </Box>
-          {/* right */}
-          <Box
-            sx={{
-              flex: 1,
-              height: "100%",
-              borderRadius: "30px",
-              backgroundColor: "#fff",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              pt: 6,
-            }}
-          >
-            <Box
-              sx={{
-                position: "fixed",
-                width: 60,
-                height: 60,
-                borderRadius: "50%",
-                backgroundColor: "#003365",
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                color: "#fff",
-                fontSize: "24px",
-                fontWeight: 700, 
-              }}
-            >
-              <ShoppingCartIcon />
-            </Box>
-            
-            <Typography
-              variant="h4"
-              sx={{ mt: 10, fontSize: "35px", fontWeight: 700, color: "#000" }}
-            >
-              Welcome User
-            </Typography>
-            <Box sx={{ mt: 1, fontSize: "15px", color: "#999" }}>
-              Please SignUp with your account
-            </Box>
-            {/* Email field */}
-            <TextField
-              name="email"
-              value={user.email}
-              onChange={handleChange}
-              type="email"
-              fullWidth
-              placeholder="Email Address"
-              variant="outlined"
-              sx={{
-                mt: 3,
-                width: "80%",
-                backgroundColor: "#f7f7f7",
-                borderRadius: "14px",
-                border: "none",
-                fontSize: "20px",
-                fontWeight: 700,
-                "& input::placeholder": {
-                  fontWeight: "bold",
-                  opacity: 1,
-                },
-                "& fieldset": { border: "none" },
-              }}
-            />
-            {/* Password field */}
-            <TextField
-              name="password"
-              value={user.password}
-              onChange={handleChange}
-              type="password"
-              fullWidth
-              placeholder="Enter Password"
-              variant="outlined"
-              sx={{
-                mt: 2,
-                width: "80%",
-                backgroundColor: "#f7f7f7",
-                borderRadius: "14px",
-                border: "none",
-                fontSize: "10px",
-                fontWeight: 500,
-                "& input::placeholder": {
-                  fontWeight: "bold",
-                  opacity: 1,
-                },
-                "& fieldset": { border: "none" },
-              }}
-            />
 
-            {/* signup button */}
-            <Button
-              sx={{
-                mt: 4,
-                pl: 25,
-                pr: 25,
-                pt: 2,
-                pb: 2,
-                borderRadius: "12px",
-                color: "#f7f7f7",
-                background:"#002951"
-              }}
-              variant="contained"
-              onClick={handleSubmit}
-            >
-              Register
-            </Button>
-            {/* <Divider sx={{ width: '50%', mx: 'auto', my: 2,border:0.5 }} />  */}
-            <Root sx={{ mt: 2, mb: 2 }}>
-              <Divider>
-                <Chip label="Or SignUp With" size="small" sx={{background:'none'}} />
-              </Divider>
-            </Root>
-            <Button
-              sx={{
-                mb: 2,
-                color: "black",
-                bgcolor: "white",
-                boxShadow: "none",
-                border: "1px solid #d4d4d5",
-                borderRadius: "53px",
-                paddingInline: "24px",
-              }}
-              variant="contained"
-              onClick={handleGoogleSignUp}
-              startIcon={
-                <img
-                  src="/google_icon.svg"
-                  alt="Google"
-                  style={{ width: "20px", height: "20px" }}
-                />
-              }
-            >
-              SignUp with Google
-            </Button>
-          </Box>
-        </Paper>
-      </Box>
-    </>
+  return (
+    <div className="min-h-screen bg-[#eef4fb]">
+      <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-5">
+        <Link to="/login" className="flex items-center gap-2 text-xl font-black text-[#172b4d]">
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-[#155eef] text-sm text-white">SK</span>
+          Shopkart
+        </Link>
+        <div className="flex gap-2">
+          <Link to="/login" className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700">Sign in</Link>
+          <Link to="/signup" className="rounded-lg bg-[#155eef] px-4 py-2 text-sm font-bold text-white">Sign up</Link>
+        </div>
+      </header>
+      <main className="mx-auto grid min-h-[calc(100vh-64px)] max-w-6xl items-center gap-8 px-4 py-8 md:grid-cols-2">
+        <section className="hidden min-h-[560px] rounded-3xl bg-gradient-to-br from-[#172b4d] to-[#155eef] p-12 text-white md:flex md:flex-col md:justify-center">
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-200">Create your account</p>
+          <h1 className="mt-4 text-5xl font-black leading-tight">A smarter way to shop.</h1>
+          <p className="mt-5 max-w-md text-sm leading-6 text-blue-100">Save favorites, track your cart and enjoy a more personal marketplace experience.</p>
+        </section>
+        <section className="mx-auto w-full max-w-md rounded-3xl bg-white p-6 shadow-xl sm:p-9">
+          <h2 className="text-3xl font-black text-slate-900">Create account</h2>
+          <p className="mt-2 text-sm text-slate-500">Join Shopkart in a few seconds</p>
+          <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+            <input name="email" type="email" value={user.email} onChange={handleChange} placeholder="Email address" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-[#155eef]" />
+            <input name="password" type="password" value={user.password} onChange={handleChange} placeholder="Password (6+ characters)" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-[#155eef]" />
+            <button type="submit" className="w-full rounded-xl bg-[#172b4d] px-5 py-3 font-black text-white">Create account</button>
+          </form>
+          <div className="my-6 flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-slate-200" />OR<span className="h-px flex-1 bg-slate-200" /></div>
+          <button type="button" onClick={handleGoogleSignUp} className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-800">
+            <img src="/google_icon.svg" alt="" className="h-5 w-5" /> Continue with Google
+          </button>
+          {authError && <p role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-700">{authError}</p>}
+        </section>
+      </main>
+    </div>
   );
 }
-export default Signup;
